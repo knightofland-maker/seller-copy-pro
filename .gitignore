@@ -2,3 +2,4 @@ node_modules/
 package-lock.json
 tools/_dbg*.mjs
 .tmp/
+docs/screenshots/_*.png

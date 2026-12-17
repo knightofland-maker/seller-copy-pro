@@ -33,12 +33,13 @@ assets/
   fonts/                 Pretendard Variable (SIL OFL)
 test/
   engine.test.mjs        단위 테스트 23개 (node:test)
-  ui.test.mjs            UI 스모크 테스트 35개 (Playwright)
+  ui.test.mjs            UI 스모크 테스트 37개 (Playwright)
 tools/
   screenshots.mjs        데스크톱·모바일 스크린샷 생성
   gumroad-assets.mjs     판매용 커버/썸네일 생성
+  verify-live.mjs        배포된 URL을 브라우저로 열어 검증
 docs/
-  screenshots/           데스크톱(1280×800) · 모바일(390×844)
+  screenshots/           데스크톱(1280×800) · 모바일(390×844) · live-* (배포본 검증)
   gumroad-cover-1280x720.png, gumroad-thumb-600x600.png
 GUMROAD_COPY.md          판매 페이지 문구 (상품명·설명·FAQ·가격안)
 ```
@@ -60,6 +61,7 @@ npx playwright install chromium  # 최초 1회
 
 node --test test/*.test.mjs      # 단위 테스트 (의존성 없음)
 node test/ui.test.mjs            # UI 스모크 테스트 (브라우저 필요)
+node tools/verify-live.mjs       # 배포된 라이브 URL 검증
 ```
 
 테스트가 검증하는 것:
@@ -76,6 +78,7 @@ node test/ui.test.mjs            # UI 스모크 테스트 (브라우저 필요)
 ```bash
 node tools/screenshots.mjs      # docs/screenshots/*.png
 node tools/gumroad-assets.mjs   # docs/gumroad-cover-1280x720.png, docs/gumroad-thumb-600x600.png
+node tools/verify-live.mjs      # 라이브 URL 검증 + docs/screenshots/live-*.png
 ```
 
 ## 배포

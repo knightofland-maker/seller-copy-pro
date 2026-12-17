@@ -52,7 +52,8 @@ async function shot(page, name, opts = {}) {
 }
 
 /* ── 데스크톱 ───────────────────────────────────── */
-const desktop = await newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
+const desktop = await newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+const desktop2x = await newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
 await desktop.goto(base, { waitUntil: 'networkidle' });
 await desktop.waitForTimeout(700);          // 폰트·토스트 안정화
 await desktop.evaluate(() => document.querySelectorAll('.toast').forEach((t) => t.remove()));
@@ -82,7 +83,7 @@ await shot(desktop, 'desktop-full', { fullPage: true });
 
 /* ── 모바일 ─────────────────────────────────────── */
 const mobile = await newPage({
-  viewport: { width: 390, height: 844 }, deviceScaleFactor: 2,
+  viewport: { width: 390, height: 844 }, deviceScaleFactor: 1,
   isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
 });
 await mobile.goto(base, { waitUntil: 'networkidle' });
@@ -108,6 +109,20 @@ await mobile.evaluate(() => window.scrollTo(0, 0));
 await mobile.evaluate(() => window.__SCP__.switchTab('names'));
 await mobile.waitForTimeout(200);
 await shot(mobile, 'mobile-full', { fullPage: true });
+
+/* ── 2x (레티나) 버전 — 같은 화면을 2배 해상도로 한 장씩 ── */
+await desktop2x.goto(base, { waitUntil: 'networkidle' });
+await desktop2x.waitForTimeout(600);
+await desktop2x.evaluate(() => document.querySelectorAll('.toast').forEach((t) => t.remove()));
+await shot(desktop2x, 'desktop@2x');
+
+const mobile2x = await newPage({
+  viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true
+});
+await mobile2x.goto(base, { waitUntil: 'networkidle' });
+await mobile2x.waitForTimeout(600);
+await mobile2x.evaluate(() => document.querySelectorAll('.toast').forEach((t) => t.remove()));
+await shot(mobile2x, 'mobile@2x');
 
 const report = {
   desktopErrors: desktop.errors,
