@@ -184,6 +184,19 @@ test('상세페이지는 6단 구성을 갖춘다', () => {
   assert.ok(doc.shipping.rows.length >= 5);
 });
 
+test('스펙표는 중복 항목 없이 정리되고 셀러 스펙을 우선한다', () => {
+  const tumbler = generateAll(PRESETS.find((p) => p.id === 'tumbler'));
+  const labels = tumbler.doc.spec.rows.map((r) => r[0]);
+  assert.equal(new Set(labels).size, labels.length, `중복 라벨: ${labels.join(',')}`);
+  const material = tumbler.doc.spec.rows.find((r) => r[0] === '재질');
+  assert.ok(material[1].includes('316L'), `재질 값이 셀러 입력을 따라야 함: ${material[1]}`);
+
+  const humid = generateAll(PRESETS.find((p) => p.id === 'humid'));
+  const battery = humid.doc.spec.rows.find((r) => r[0] === '배터리');
+  assert.ok(battery[1].includes('5000mAh'), battery[1]);
+  assert.ok(!humid.doc.spec.rows.some((r) => r[0] === '용량·수량'), 'mAh를 용량으로 표기하면 안 됨');
+});
+
 test('마크다운 내보내기에 표와 섹션이 들어간다', () => {
   const r = generateAll(input);
   const md = toMarkdown(r.doc);

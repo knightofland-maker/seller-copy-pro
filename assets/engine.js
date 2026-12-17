@@ -393,7 +393,7 @@ export function buildThumbs(input) {
       noun: trimText(cat.noun, 12),
       scene: trimText(cat.scene, 14),
       focus: trimText(cat.focus, 20),
-      num: unit || trimText(attrs[0] || cat.attrs[0], 8)
+      num: (unit && !/mAh|W$|cm$|mm$|인치$/.test(unit)) ? unit : trimText(attrs[0] || cat.attrs[0], 8)
     };
     const fill = (tpl) => resolveJosa(
       String(tpl || '').replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '').replace(/\s{2,}/g, ' ').trim()
@@ -424,6 +424,40 @@ function fillTemplate(tpl, vars) {
     .replace(/\s{2,}/g, ' ')
     .trim();
   return resolveJosa(filled);
+}
+
+
+/* 스펙표 — 셀러가 입력한 스펙과 카테고리 기본값이 어긋나지 않도록 정리합니다. */
+const MATERIAL_RE = /(스테인리스|알루미늄|ABS|실리콘|원목|유리|세라믹|PP|TPE|린넨|가죽|메모리폼|폴리|면 |울)/;
+
+function unitLabel(unit) {
+  if (/mAh/i.test(unit)) return '배터리';
+  if (/W$/i.test(unit)) return '소비전력';
+  if (/(cm|mm|인치)$/.test(unit)) return '크기';
+  return '용량·수량';
+}
+
+export function buildSpecRows(head, attrs, cat, unit, brand) {
+  const rows = [
+    ['제품명', head],
+    ['주요 사양', attrs.slice(0, 3).join(' · ') || cat.attrs.slice(0, 3).join(' · ')]
+  ];
+  if (unit) rows.push([unitLabel(unit), unit]);
+
+  const material = attrs.find((a) => MATERIAL_RE.test(a));
+  for (const [k, v] of cat.specs) {
+    let value = v;
+    if (material && /재질|소재/.test(k)) value = material;
+    if (unit && /용량/.test(k) && unitLabel(unit) === '용량·수량') continue; // 단위와 중복되는 행은 생략
+    const same = rows.find((r) => r[0] === k);
+    if (same) {
+      if (value && !same[1].includes(value)) same[1] = `${same[1]} · ${value}`;
+      continue;
+    }
+    rows.push([k, value]);
+  }
+  rows.push(['제조·판매', brand ? `${brand} (상세페이지 참조)` : '상세페이지 참조']);
+  return rows;
 }
 
 export function buildDoc(input) {
@@ -462,16 +496,7 @@ export function buildDoc(input) {
     body: fillTemplate(bodyTemplates[i % bodyTemplates.length], { ...vars, attr: a })
   }));
 
-  const spec = {
-    title: '스펙 · 구성',
-    rows: [
-      ['제품명', head],
-      ['주요 사양', (attrs.slice(0, 3).join(' · ') || cat.attrs.slice(0, 3).join(' · '))],
-      ...cat.specs,
-      ['제조·판매', input.brand ? `${input.brand} (상세페이지 참조)` : '상세페이지 참조']
-    ].map(([k, v]) => [k, v])
-  };
-  if (unit) spec.rows.splice(2, 0, ['용량·수량', unit]);
+  const spec = { title: '스펙 · 구성', rows: buildSpecRows(head, attrs, cat, unit, input.brand) };
 
   const faq = {
     title: '자주 묻는 질문',
