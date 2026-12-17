@@ -67,6 +67,7 @@ check('JS 콘솔 에러가 없다', consoleErrors.length === 0, consoleErrors.jo
 check('첫 방문 데모 결과가 자동 생성된다', (await page.locator('.name-item').count()) === 10);
 check('카테고리 칩 8개가 렌더된다', (await page.locator('#category-chips .chip').count()) === 8);
 check('예시 버튼 6개가 렌더된다', (await page.locator('#presets .preset').count()) === 6);
+check('API 키가 없으면 AI 생성 버튼이 숨겨진다', (await page.locator('#btn-ai').isVisible()) === false);
 
 /* 3. 예시 → 생성 */
 await clickSafe(page.locator('[data-preset="dogstair"]'));
@@ -165,6 +166,7 @@ await page.waitForTimeout(250);
 /* 11. 설정 */
 await clickSafe(page.locator('#btn-settings'));
 await page.waitForTimeout(200);
+check('설정 모달에서 키 입력란은 제공자를 고르기 전엔 숨겨져 있다', (await page.locator('#ai-key-field').isVisible()) === false);
 await clickSafe(page.locator('.segmented[data-field="provider"] [data-value="openai"]'));
 await page.waitForTimeout(150);
 check('제공자를 고르면 키 입력란이 나타난다', (await page.locator('#ai-key-field').isVisible()) === true);
